@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lipika's Gym &amp; Cafe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Inter:wght@300;400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:'Inter',sans-serif;color:#e8d5b5;position:relative}
+
+/* ── Background photo ── */
+.hero-bg{position:fixed;inset:0;z-index:0;
+  background:url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920&q=80') center/cover no-repeat}
+.hero-bg .overlay{position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(0,0,0,0.15),transparent 40%,rgba(0,0,0,0.55))}
+.hero-bg .tint{position:absolute;inset:0;background:rgba(0,0,0,0.45)}
+
+#particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+.bg-grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bg-vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,0.6) 100%)}
+
+/* ── Start Overlay ── */
+.start-overlay{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity 0.8s}
+.start-overlay.hidden{opacity:0;pointer-events:none}
+.start-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,8vw,5rem);color:#d4a843;letter-spacing:0.15em;text-shadow:0 0 40px rgba(212,168,67,0.3)}
+.start-sub{font-family:'Inter',sans-serif;font-size:0.8rem;color:#6a5a3a;letter-spacing:0.3em;text-transform:uppercase;margin-top:8px}
+.start-play{margin-top:40px;width:64px;height:64px;border:2px solid rgba(212,168,67,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all 0.3s;animation:pulse-ring 2s ease-in-out infinite}
+.start-play:hover{border-color:#d4a843;box-shadow:0 0 30px rgba(212,168,67,0.2)}
+.start-play svg{width:24px;height:24px;fill:#d4a843;margin-left:3px}
+@keyframes pulse-ring{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.05);opacity:0.8}}
+
+/* ── Main Layout ── */
+.main-wrap{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;overflow:hidden;opacity:0;transition:opacity 0.8s}
+.main-wrap.visible{opacity:1}
+
+/* ── Top bar ── */
+.topbar{width:100%;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.topbar-brand{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:#d4a843;letter-spacing:0.12em}
+.topbar-tag{font-size:0.6rem;color:#5a4a2a;letter-spacing:0.2em;text-transform:uppercase}
+
+/* ── Center area ── */
+.center-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:600px;padding:0 20px;position:relative}
+
+/* ── Title ── */
+.hero-title{text-align:center;margin-bottom:16px}
+.hero-title h1{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,8vw,5rem);font-weight:900;color:#d4a843;line-height:1.1;text-shadow:0 2px 20px rgba(212,168,67,0.15)}
+.hero-title .subtitle{font-family:'Inter',sans-serif;font-size:clamp(0.85rem,2.5vw,1.15rem);color:#8a7a5a;letter-spacing:0.3em;text-transform:uppercase;margin-top:10px}
+
+/* ── Workout Timer ── */
+.workout-timer{text-align:center;margin-bottom:12px;background:rgba(10,8,4,0.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(212,168,67,0.08);border-radius:10px;padding:14px 28px;min-width:220px}
+.timer-label{font-family:'Inter',sans-serif;font-size:0.55rem;color:#6a5a3a;letter-spacing:0.25em;text-transform:uppercase;margin-bottom:6px}
+.timer-display{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,7vw,3.2rem);color:#d4a843;letter-spacing:0.08em;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(212,168,67,0.15)}
+.timer-controls{display:flex;gap:12px;justify-content:center;margin-top:8px}
+.timer-controls button{background:none;border:1px solid rgba(212,168,67,0.2);color:#8a7a5a;cursor:pointer;padding:4px 14px;border-radius:4px;font-family:'Inter',sans-serif;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;transition:all 0.2s}
+.timer-controls button:hover{border-color:rgba(212,168,67,0.5);color:#d4a843}
+.timer-controls button.active{border-color:#d4a843;color:#d4a843;background:rgba(212,168,67,0.08)}
+
+/* ── Rotating quotes ── */
+.quote-box{text-align:center;margin-bottom:10px;height:28px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.quote-text{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(0.7rem,2.2vw,0.85rem);color:#8a7a5a;transition:opacity 0.5s;white-space:nowrap}
+
+/* ── Detail tags ── */
+.detail-tags{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.dtag{font-size:0.55rem;color:#4a3e28;letter-spacing:0.15em;text-transform:uppercase;padding:3px 8px;border:1px solid rgba(212,168,67,0.1);border-radius:2px;font-family:'Inter',sans-serif}
+
+/* ── Player (horizontal pill like screenshot) ── */
+.player{width:min(520px,94vw);background:rgba(60,30,20,0.55);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:10px 14px 10px 10px;flex-shrink:0;margin-bottom:20px;
+  box-shadow:0 8px 40px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);
+  display:flex;align-items:center;gap:12px}
+
+.player-art{width:64px;height:64px;border-radius:8px;overflow:hidden;background:#1a0e08;flex-shrink:0;position:relative}
+.player-art img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.4s}
+.player-art-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:rgba(212,168,67,0.2)}
+
+.player-mid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.player-title{font-size:0.82rem;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-artist{font-size:0.68rem;color:rgba(255,255,255,0.6)}
+.player-progress{width:100%;margin-top:2px}
+.player-bar{width:100%;height:3px;background:rgba(255,255,255,0.15);border-radius:2px;cursor:pointer;position:relative}
+.player-bar-fill{height:100%;background:#fff;border-radius:2px;width:0%;transition:width 0.4s linear;opacity:0.85}
+.player-times{display:flex;justify-content:flex-start;gap:6px;font-size:0.58rem;color:rgba(255,255,255,0.45);margin-top:2px;font-variant-numeric:tabular-nums}
+.player-times span::after{content:' '}
+
+.player-right{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.player-right button{background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;padding:6px;border-radius:50%;transition:all 0.2s;display:grid;place-items:center}
+.player-right button:hover{color:#fff;background:rgba(255,255,255,0.1)}
+.player-right button svg{width:18px;height:18px}
+.player-right .play-btn{width:38px;height:38px;background:#fff;color:#000;border-radius:50%;padding:0;display:grid;place-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.3);transition:transform 0.15s,background 0.2s}
+.player-right .play-btn:hover{transform:scale(1.06);background:#f0f0f0}
+.player-right .play-btn svg{width:18px;height:18px;margin-left:1px}
+
+/* ── Click effects ── */
+.click-flash{position:fixed;pointer-events:none;z-index:50;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:#d4a843;opacity:0;animation:flash-up 1s ease-out forwards}
+@keyframes flash-up{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(0.8)}}
+.clang-ring{position:fixed;pointer-events:none;z-index:50;width:40px;height:40px;border:2px solid #d4a843;border-radius:50%;opacity:0;animation:clang-expand 0.6s ease-out forwards}
+@keyframes clang-expand{0%{opacity:0.6;transform:scale(0.5)}100%{opacity:0;transform:scale(2.5)}}
+
+/* ── Playlist panel ── */
+.playlist-panel{position:fixed;right:-360px;top:0;bottom:0;width:min(360px,85vw);z-index:80;
+  background:rgba(15,10,5,0.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-left:1px solid rgba(212,168,67,0.1);transition:right 0.35s ease;
+  display:flex;flex-direction:column;overflow:hidden}
+.playlist-panel.open{right:0}
+.playlist-header{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(212,168,67,0.08);flex-shrink:0}
+.playlist-header-title{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:#d4a843;letter-spacing:0.1em}
+.playlist-close{background:none;border:none;color:#8a7a5a;cursor:pointer;padding:6px;border-radius:50%;transition:color 0.2s}
+.playlist-close:hover{color:#d4a843}
+.playlist-close svg{width:18px;height:18px}
+.playlist-list{flex:1;overflow-y:auto;padding:8px 0}
+.playlist-list::-webkit-scrollbar{width:4px}
+.playlist-list::-webkit-scrollbar-thumb{background:rgba(212,168,67,0.15);border-radius:2px}
+.playlist-item{display:flex;align-items:center;gap:12px;padding:10px 18px;cursor:pointer;transition:background 0.2s}
+.playlist-item:hover{background:rgba(212,168,67,0.06)}
+.playlist-item.active{background:rgba(212,168,67,0.1)}
+.playlist-item-idx{font-size:0.65rem;color:#5a4a2a;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}
+.playlist-item-thumb{width:40px;height:40px;border-radius:4px;overflow:hidden;flex-shrink:0;background:#1a0e08}
+.playlist-item-thumb img{width:100%;height:100%;object-fit:cover}
+.playlist-item-info{flex:1;min-width:0}
+.playlist-item-title{font-size:0.75rem;font-weight:600;color:#e8d5b5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playlist-item-artist{font-size:0.6rem;color:#6a5a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playlist-backdrop{position:fixed;inset:0;z-index:79;background:rgba(0,0,0,0.4);opacity:0;pointer-events:none;transition:opacity 0.3s}
+.playlist-backdrop.open{opacity:1;pointer-events:auto}
+
+.file-warning{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:rgba(30,24,10,0.95);color:#d4a843;padding:8px 16px;border-radius:6px;font-size:0.72rem;text-align:center;z-index:200;max-width:90vw;border:1px solid rgba(212,168,67,0.2)}
+</style>
+</head>
+<body>
+
+<div class="hero-bg"><div class="tint"></div><div class="overlay"></div></div>
+<canvas id="particles"></canvas>
+<div class="bg-grain"></div>
+<div class="bg-vignette"></div>
+
+<!-- Start overlay -->
+<div class="start-overlay" id="startOverlay">
+  <div class="start-logo">LIPIKA'S GYM &amp; CAFE</div>
+  <div class="start-sub">Espresso &amp; Endorphins</div>
+  <div class="start-play"><svg viewBox="0 0 24 24"><polygon points="8,5 20,12 8,19"/></svg></div>
+</div>
+
+<!-- Main content -->
+<div class="main-wrap" id="mainWrap">
+  <div class="topbar">
+    <div class="topbar-brand">LGC</div>
+    <div class="topbar-tag">Est. Playlist</div>
+  </div>
+
+  <div class="center-area">
+    <div class="hero-title">
+      <h1>Lipika's Gym &amp; Cafe<br>Playlist</h1>
+      <div class="subtitle">Strong Coffee &bull; Stronger You</div>
+    </div>
+
+    <!-- Workout Timer -->
+    <div class="workout-timer">
+      <div class="timer-label">Workout Timer</div>
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+      <div class="timer-controls">
+        <button id="timerStart" class="active">Start</button>
+        <button id="timerPause">Pause</button>
+        <button id="timerReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="quote-box">
+      <div class="quote-text" id="quoteText">ONE MORE REP</div>
+    </div>
+
+    <div class="detail-tags">
+      <span class="dtag">REST 60 SEC</span>
+      <span class="dtag">PR TODAY</span>
+      <span class="dtag">LAST SET</span>
+      <span class="dtag">COFFEE AFTER CARDIO</span>
+    </div>
+  </div>
+
+  <!-- Horizontal pill player (matching screenshot) -->
+  <div class="player">
+    <div class="player-art">
+      <div class="player-art-placeholder">&#9835;</div>
+      <img id="playerArtImg" src="" alt="Track art">
+    </div>
+    <div class="player-mid">
+      <div class="player-title" id="trackTitle">Loading...</div>
+      <div class="player-artist" id="trackArtist">&nbsp;</div>
+      <div class="player-progress">
+        <div class="player-bar" id="progressBar">
+          <div class="player-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="player-times">
+          <span id="timeCurrent">0:00</span>
+          <span>/</span>
+          <span id="timeTotal">0:00</span>
+        </div>
+      </div>
+    </div>
+    <div class="player-right">
+      <button id="btnPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+      <button class="play-btn" id="btnPlay" aria-label="Play/Pause"><svg viewBox="0 0 24 24" fill="currentColor" id="iconPlay"><polygon points="8,5 20,12 8,19"/></svg></button>
+      <button id="btnNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 18h2V6h-2zM6 18l8.5-6L6 6z"/></svg></button>
+      <button id="btnPlaylist" aria-label="Playlist"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h12v2H4zm0 4h12v2H4zm0 4h8v2H4zm10 0v6l5-3z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- Playlist panel -->
+<div class="playlist-backdrop" id="playlistBackdrop"></div>
+<div class="playlist-panel" id="playlistPanel">
+  <div class="playlist-header">
+    <div class="playlist-header-title">Playlist</div>
+    <button class="playlist-close" id="playlistClose"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+  </div>
+  <div class="playlist-list" id="playlistList"></div>
+</div>
+
+<!-- YouTube Player -->
+<div id="ytPlayerWrap" style="position:fixed;bottom:-300px;right:-400px;width:320px;height:180px;z-index:-1;">
+  <div id="ytPlayer"></div>
+</div>
+
+<script>
+const PLAYLIST_ID = 'PLUPF7M1vfk9Y';
+const QUOTES = [
+  'ONE MORE REP','COFFEE AFTER CARDIO','ESPRESSO & ENDORPHINS','NO EXCUSES',
+  'LAST SET, BEST SET','STRONG COFFEE. STRONGER YOU.','PR TODAY','REST 60 SEC',
+  'IRON THERAPY','GRIND NOW. LATTE LATER.','LIFT HEAVY. SIP SLOW.','CHALK UP. DRINK UP.'
+];
+const CLICK_PHRASES = ['CLANG!', 'ONE MORE!', 'LIGHTWEIGHT!', 'PR!', 'LETS GO!', 'NO PAIN!'];
+
+let ytPlayer = null, ytReady = false, isPlaying = false, progressTimer = null;
+
+// ─── WORKOUT TIMER (MM:SS:ms) ───
+let timerInterval = null, timerMs = 0, timerRunning = false, timerStartTime = 0, timerAccumulated = 0;
+
+function updateTimerDisplay() {
+  const totalMs = timerMs;
+  const m = Math.floor(totalMs / 60000);
+  const s = Math.floor((totalMs % 60000) / 1000);
+  const ms = Math.floor((totalMs % 1000) / 10);
+  document.getElementById('timerDisplay').textContent =
+    String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + ':' + String(ms).padStart(2,'0');
+}
+
+document.getElementById('timerStart').addEventListener('click', function() {
+  if (timerRunning) return;
+  timerRunning = true;
+  this.classList.add('active');
+  document.getElementById('timerPause').classList.remove('active');
+  timerStartTime = performance.now();
+  timerInterval = setInterval(() => {
+    timerMs = timerAccumulated + (performance.now() - timerStartTime);
+    updateTimerDisplay();
+  }, 10);
+});
+
+document.getElementById('timerPause').addEventListener('click', function() {
+  if (!timerRunning) return;
+  timerRunning = false;
+  clearInterval(timerInterval);
+  timerAccumulated += (performance.now() - timerStartTime);
+  timerMs = timerAccumulated;
+  this.classList.add('active');
+  document.getElementById('timerStart').classList.remove('active');
+});
+
+document.getElementById('timerReset').addEventListener('click', function() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  timerMs = 0;
+  timerAccumulated = 0;
+  updateTimerDisplay();
+  document.getElementById('timerStart').classList.remove('active');
+  document.getElementById('timerPause').classList.remove('active');
+});
+
+// ─── FILE PROTOCOL WARNING ───
+if (window.location.protocol === 'file:') {
+  const w = document.createElement('div');
+  w.className = 'file-warning';
+  w.innerHTML = '<strong>Music needs a local server.</strong> Run <code style="background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:3px">npx serve</code> then open localhost.';
+  document.body.appendChild(w);
+}
+
+// ─── PARTICLES ───
+(function initParticles() {
+  const c = document.getElementById('particles'), ctx = c.getContext('2d');
+  let w, h, pts = [];
+  function resize() { w = c.width = innerWidth; h = c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  for (let i = 0; i < 40; i++) pts.push({ x: Math.random()*w, y: Math.random()*h, r: Math.random()*1.5+0.5, vx: (Math.random()-0.5)*0.3, vy: -Math.random()*0.4-0.1, o: Math.random()*0.3+0.05 });
+  function draw() {
+    ctx.clearRect(0,0,w,h);
+    pts.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(212,168,67,${p.o})`; ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -5) { p.y = h+5; p.x = Math.random()*w; }
+      if (p.x < -5 || p.x > w+5) p.x = Math.random()*w;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── ROTATING QUOTES ───
+let quoteIdx = 0;
+setInterval(() => {
+  const el = document.getElementById('quoteText');
+  el.style.opacity = '0';
+  setTimeout(() => {
+    quoteIdx = (quoteIdx + 1) % QUOTES.length;
+    el.textContent = QUOTES[quoteIdx];
+    el.style.opacity = '1';
+  }, 500);
+}, 4000);
+
+// ─── CLICK INTERACTION ───
+let clickPhraseIdx = 0;
+document.addEventListener('click', function(e) {
+  if (e.target.closest('.player') || e.target.closest('.start-overlay') || e.target.closest('button') || e.target.closest('a') || e.target.closest('.workout-timer')) return;
+  const flash = document.createElement('div');
+  flash.className = 'click-flash';
+  flash.textContent = CLICK_PHRASES[clickPhraseIdx % CLICK_PHRASES.length];
+  flash.style.left = e.clientX + 'px'; flash.style.top = e.clientY + 'px';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 1000);
+  clickPhraseIdx++;
+  const ring = document.createElement('div');
+  ring.className = 'clang-ring';
+  ring.style.left = (e.clientX - 20) + 'px'; ring.style.top = (e.clientY - 20) + 'px';
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 600);
+});
+
+// ─── KEYBOARD ───
+document.addEventListener('keydown', function(e) {
+  if (e.code === 'Space' && !e.target.closest('input,textarea,button')) {
+    e.preventDefault();
+    if (ytPlayer && ytReady) {
+      try {
+        const state = ytPlayer.getPlayerState();
+        if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
+          doPause();
+        } else {
+          doPlay();
+        }
+      } catch(err){}
+    }
+  }
+});
+
+// ─── START ───
+document.getElementById('startOverlay').addEventListener('click', function() {
+  this.classList.add('hidden');
+  document.getElementById('mainWrap').classList.add('visible');
+  loadYouTubeAPI();
+});
+
+// ─── YOUTUBE PLAYER ───
+function loadYouTubeAPI() {
+  if (window.YT && window.YT.Player) { createYTPlayer(); return; }
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = function() {
+    document.getElementById('trackTitle').textContent = 'Could not load YouTube';
+    document.getElementById('trackArtist').textContent = 'Check your connection';
+  };
+  document.head.appendChild(tag);
+}
+
+window.onYouTubeIframeAPIReady = function() { createYTPlayer(); };
+
+function createYTPlayer() {
+  try {
+    const pvars = {
+      autoplay: 1, controls: 0, disablekb: 1, fs: 0,
+      modestbranding: 1, rel: 0, playsinline: 1, enablejsapi: 1,
+      list: PLAYLIST_ID, listType: 'playlist'
+    };
+    if (window.location.protocol !== 'file:') pvars.origin = window.location.origin;
+    ytPlayer = new YT.Player('ytPlayer', {
+      width: '320', height: '180', videoId: 'BNARONXQjYc',
+      playerVars: pvars,
+      events: { onReady: onYTReady, onStateChange: onYTStateChange, onError: onYTError }
+    });
+  } catch (e) {
+    document.getElementById('trackTitle').textContent = 'Player error';
+    document.getElementById('trackArtist').textContent = e.message || 'Refresh the page';
+  }
+}
+
+function onYTReady(e) {
+  ytReady = true;
+  document.getElementById('trackTitle').textContent = 'Starting...';
+  try { e.target.setVolume(80); e.target.playVideo(); } catch (err) {}
+  setTimeout(() => {
+    if (ytPlayer && typeof ytPlayer.getPlayerState === 'function') {
+      try {
+        const st = ytPlayer.getPlayerState();
+        const pl = ytPlayer.getPlaylist();
+        if (!pl || pl.length === 0 || (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING)) {
+          ytPlayer.loadPlaylist({ list: PLAYLIST_ID, listType: 'playlist', index: 0, startSeconds: 0 });
+        }
+      } catch(err2) {}
+    }
+  }, 4000);
+}
+
+function onYTStateChange(e) {
+  if (e.data === YT.PlayerState.PLAYING) {
+    isPlaying = true; updatePlayIcon(true); updateTrackDisplay(); updateArtwork(); startProgressSync();
+  } else if (e.data === YT.PlayerState.PAUSED) {
+    isPlaying = false; updatePlayIcon(false); stopProgressSync();
+  } else if (e.data === YT.PlayerState.ENDED) {
+    try { ytPlayer.nextVideo(); } catch (err) { isPlaying = false; updatePlayIcon(false); stopProgressSync(); }
+  } else if (e.data === YT.PlayerState.BUFFERING) {
+    document.getElementById('trackTitle').textContent = 'Buffering...';
+  } else if (e.data === YT.PlayerState.CUED) {
+    try { ytPlayer.playVideo(); } catch (err) {}
+  }
+}
+
+function onYTError(e) {
+  const code = e.data;
+  let msg = 'Error';
+  if (code === 101 || code === 150) msg = 'Playback restricted';
+  else if (code === 100) msg = 'Video not found';
+  document.getElementById('trackTitle').textContent = msg;
+  document.getElementById('trackArtist').textContent = 'Skipping...';
+  setTimeout(() => { try { ytPlayer.nextVideo(); } catch(err){} }, 2000);
+}
+
+function updatePlayIcon(playing) {
+  document.getElementById('iconPlay').innerHTML = playing
+    ? '<rect x="7" y="5" width="4" height="14" fill="currentColor"/><rect x="13" y="5" width="4" height="14" fill="currentColor"/>'
+    : '<polygon points="8,5 20,12 8,19" fill="currentColor"/>';
+}
+
+function updateTrackDisplay() {
+  if (!ytPlayer || typeof ytPlayer.getVideoData !== 'function') return;
+  try {
+    const d = ytPlayer.getVideoData();
+    if (d && d.title) {
+      document.getElementById('trackTitle').textContent = d.title;
+      document.getElementById('trackArtist').textContent = d.author || '';
+    }
+  } catch(e){}
+}
+
+function updateArtwork() {
+  if (!ytPlayer || typeof ytPlayer.getVideoData !== 'function') return;
+  try {
+    const d = ytPlayer.getVideoData();
+    if (d && d.video_id) {
+      const newSrc = 'https://img.youtube.com/vi/' + d.video_id + '/hqdefault.jpg';
+      const pill = document.getElementById('playerArtImg');
+      if (pill.src !== newSrc) { pill.src = newSrc; pill.onload = function() { pill.style.opacity = '1'; }; }
+    }
+  } catch(e){}
+}
+
+function startProgressSync() {
+  stopProgressSync();
+  progressTimer = setInterval(() => {
+    if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+    try {
+      const cur = ytPlayer.getCurrentTime(), dur = ytPlayer.getDuration();
+      if (dur > 0) {
+        document.getElementById('progressFill').style.width = (cur / dur * 100) + '%';
+        document.getElementById('timeCurrent').textContent = fmtTime(cur);
+        document.getElementById('timeTotal').textContent = fmtTime(dur);
+      }
+      updateTrackDisplay(); updateArtwork();
+    } catch(e){}
+  }, 500);
+}
+
+function stopProgressSync() { if (progressTimer) { clearInterval(progressTimer); progressTimer = null; } }
+
+function fmtTime(s) {
+  if (!s || isNaN(s)) return '0:00';
+  s = Math.floor(s);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+// ─── PLAYER CONTROLS ───
+function doPause() {
+  if (!ytPlayer || !ytReady) return;
+  ytPlayer.pauseVideo();
+  isPlaying = false;
+  updatePlayIcon(false);
+  stopProgressSync();
+  let retries = 0;
+  const checkPause = setInterval(() => {
+    retries++;
+    if (retries > 5) { clearInterval(checkPause); return; }
+    try {
+      const st = ytPlayer.getPlayerState();
+      if (st === YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+      } else {
+        clearInterval(checkPause);
+      }
+    } catch(e) { clearInterval(checkPause); }
+  }, 200);
+}
+
+function doPlay() {
+  if (!ytPlayer || !ytReady) return;
+  ytPlayer.playVideo();
+  isPlaying = true;
+  updatePlayIcon(true);
+  startProgressSync();
+}
+
+document.getElementById('btnPlay').addEventListener('click', function(ev) {
+  ev.stopPropagation();
+  ev.preventDefault();
+  if (!ytPlayer || !ytReady) return;
+  try {
+    const state = ytPlayer.getPlayerState();
+    if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
+      doPause();
+    } else {
+      doPlay();
+    }
+  } catch(e){}
+});
+document.getElementById('btnPrev').addEventListener('click', () => {
+  if (!ytPlayer || !ytReady) return;
+  try { ytPlayer.previousVideo(); } catch(e){}
+});
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (!ytPlayer || !ytReady) return;
+  try { ytPlayer.nextVideo(); } catch(e){}
+});
+document.getElementById('progressBar').addEventListener('click', (e) => {
+  if (!ytPlayer || !ytReady || typeof ytPlayer.getDuration !== 'function') return;
+  try {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    ytPlayer.seekTo(pct * ytPlayer.getDuration(), true);
+  } catch(e2){}
+});
+
+// ─── PLAYLIST PANEL ───
+let playlistOpen = false;
+
+function togglePlaylist() {
+  playlistOpen = !playlistOpen;
+  document.getElementById('playlistPanel').classList.toggle('open', playlistOpen);
+  document.getElementById('playlistBackdrop').classList.toggle('open', playlistOpen);
+  if (playlistOpen) buildPlaylistView();
+}
+
+document.getElementById('btnPlaylist').addEventListener('click', (ev) => { ev.stopPropagation(); togglePlaylist(); });
+document.getElementById('playlistClose').addEventListener('click', togglePlaylist);
+document.getElementById('playlistBackdrop').addEventListener('click', togglePlaylist);
+
+const trackTitleCache = {};
+
+function fetchTrackTitle(videoId, el) {
+  if (trackTitleCache[videoId]) {
+    el.textContent = trackTitleCache[videoId];
+    return;
+  }
+  fetch('https://noembed.com/embed?url=https://www.youtube.com/watch?v=' + videoId)
+    .then(r => r.json())
+    .then(data => {
+      if (data && data.title) {
+        trackTitleCache[videoId] = data.title;
+        el.textContent = data.title;
+        const artistEl = el.parentElement.querySelector('.playlist-item-artist');
+        if (artistEl && data.author_name) artistEl.textContent = data.author_name;
+      }
+    })
+    .catch(() => {});
+}
+
+function buildPlaylistView() {
+  if (!ytPlayer || !ytReady || typeof ytPlayer.getPlaylist !== 'function') return;
+  const list = document.getElementById('playlistList');
+  try {
+    const playlist = ytPlayer.getPlaylist();
+    const currentIdx = ytPlayer.getPlaylistIndex();
+    if (!playlist || !playlist.length) {
+      list.innerHTML = '<div style="padding:20px;text-align:center;color:#6a5a3a;font-size:0.75rem;">Playlist loading... Try again in a moment.</div>';
+      setTimeout(() => { if (playlistOpen) buildPlaylistView(); }, 2000);
+      return;
+    }
+    list.innerHTML = '';
+    playlist.forEach((videoId, i) => {
+      const item = document.createElement('div');
+      item.className = 'playlist-item' + (i === currentIdx ? ' active' : '');
+      const titleId = 'plt-' + i;
+      const cachedTitle = trackTitleCache[videoId] || ('Track ' + (i + 1));
+      item.innerHTML =
+        '<span class="playlist-item-idx">' + (i + 1) + '</span>' +
+        '<div class="playlist-item-thumb"><img src="https://img.youtube.com/vi/' + videoId + '/default.jpg" alt="" loading="lazy"></div>' +
+        '<div class="playlist-item-info">' +
+          '<div class="playlist-item-title" id="' + titleId + '">' + cachedTitle + '</div>' +
+          '<div class="playlist-item-artist">&nbsp;</div>' +
+        '</div>';
+      item.addEventListener('click', () => {
+        try { ytPlayer.playVideoAt(i); } catch(e){}
+        setTimeout(() => { buildPlaylistView(); }, 1000);
+      });
+      list.appendChild(item);
+      const titleEl = document.getElementById(titleId);
+      if (titleEl && !trackTitleCache[videoId]) fetchTrackTitle(videoId, titleEl);
+    });
+    if (currentIdx >= 0) {
+      const activeEl = list.querySelector('.playlist-item.active');
+      if (activeEl) activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  } catch(e){ console.error('Playlist build error:', e); }
+}
+</script>
+</body>
+</html>
