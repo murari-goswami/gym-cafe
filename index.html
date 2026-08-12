@@ -500,12 +500,12 @@ function doPause() {
   let retries = 0;
   const checkPause = setInterval(() => {
     retries++;
-    if (retries > 5) { clearInterval(checkPause); return; }
+    if (retries > 10) { clearInterval(checkPause); return; }
     try {
       const st = ytPlayer.getPlayerState();
-      if (st === YT.PlayerState.PLAYING) {
+      if (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) {
         ytPlayer.pauseVideo();
-      } else {
+      } else if (st === YT.PlayerState.PAUSED) {
         clearInterval(checkPause);
       }
     } catch(e) { clearInterval(checkPause); }
@@ -515,9 +515,6 @@ function doPause() {
 function doPlay() {
   if (!ytPlayer || !ytReady) return;
   ytPlayer.playVideo();
-  isPlaying = true;
-  updatePlayIcon(true);
-  startProgressSync();
 }
 
 document.getElementById('btnPlay').addEventListener('click', function(ev) {
