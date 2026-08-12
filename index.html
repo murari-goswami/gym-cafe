@@ -515,20 +515,20 @@ function doPause() {
 function doPlay() {
   if (!ytPlayer || !ytReady) return;
   ytPlayer.playVideo();
+  isPlaying = true;
+  updatePlayIcon(true);
+  startProgressSync();
 }
 
 document.getElementById('btnPlay').addEventListener('click', function(ev) {
   ev.stopPropagation();
   ev.preventDefault();
   if (!ytPlayer || !ytReady) return;
-  try {
-    const state = ytPlayer.getPlayerState();
-    if (state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING) {
-      doPause();
-    } else {
-      doPlay();
-    }
-  } catch(e){}
+  if (isPlaying) {
+    doPause();
+  } else {
+    doPlay();
+  }
 });
 document.getElementById('btnPrev').addEventListener('click', () => {
   if (!ytPlayer || !ytReady) return;
